@@ -276,4 +276,18 @@ class LinkedListTest {
 		assertTrue(this.linkedList.contains("d"));
 
 	}
+
+	@Test
+	void testListSize(){
+
+		this.linkedList.append("a");
+		this.linkedList.prepend("b");
+		this.linkedList.insert("c",1);
+		this.linkedList.replace("d",0);
+		this.linkedList.delete(1);
+
+		assertEquals(2,this.linkedList.size());
+
+	}
+
 }
