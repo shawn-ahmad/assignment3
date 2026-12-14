@@ -246,10 +246,11 @@ class LinkedListTest {
 		assertEquals("b", value);
 	}
 
-	//Added tests
-	@Test
-	void testClearList(){
+	// Added tests
 
+	/** Tests clearing all elements from the list. */
+	@Test
+	void testClearList() {
 		this.linkedList.append("a");
 		this.linkedList.append("b");
 		this.linkedList.append("c");
@@ -257,14 +258,13 @@ class LinkedListTest {
 
 		this.linkedList.clear();
 
-		assert(this.linkedList.isEmpty());
-		assertEquals(0,this.linkedList.size());
-
+		assertTrue(this.linkedList.isEmpty());
+		assertEquals(0, this.linkedList.size());
 	}
 
+	/** Tests contains() for both present and missing elements. */
 	@Test
 	void testsContainsInList() {
-
 		this.linkedList.append("a");
 		this.linkedList.append("b");
 		this.linkedList.append("c");
@@ -274,20 +274,70 @@ class LinkedListTest {
 		assertTrue(this.linkedList.contains("b"));
 		assertTrue(this.linkedList.contains("c"));
 		assertTrue(this.linkedList.contains("d"));
-
+		assertFalse(this.linkedList.contains("z"));
 	}
 
+	/** Tests size() after mixed list modifications. */
 	@Test
-	void testListSize(){
-
+	void testListSize() {
 		this.linkedList.append("a");
 		this.linkedList.prepend("b");
-		this.linkedList.insert("c",1);
-		this.linkedList.replace("d",0);
+		this.linkedList.insert("c", 1);
+		this.linkedList.replace("d", 0);
 		this.linkedList.delete(1);
 
-		assertEquals(2,this.linkedList.size());
+		assertEquals(2, this.linkedList.size());
+	}
 
+	/** Tests deleting from the beginning of the list. */
+	@Test
+	void testDeleteFirstNode() {
+		this.linkedList.append("a");
+		this.linkedList.append("b");
+		this.linkedList.append("c");
+
+		this.linkedList.delete(0);
+
+		assertEquals(2, this.linkedList.size());
+		assertEquals("b", this.linkedList.retrieve(0));
+		assertEquals("c", this.linkedList.retrieve(1));
+	}
+
+	/** Tests deleting from the end of the list. */
+	@Test
+	void testDeleteLastNode() {
+		this.linkedList.append("a");
+		this.linkedList.append("b");
+		this.linkedList.append("c");
+
+		this.linkedList.delete(2);
+
+		assertEquals(2, this.linkedList.size());
+		assertEquals("a", this.linkedList.retrieve(0));
+		assertEquals("b", this.linkedList.retrieve(1));
+	}
+
+	/** Tests indexOf() with value equality and a missing element. */
+	@Test
+	void testIndexOfNotFoundAndEquals() {
+		this.linkedList.append("a");
+		this.linkedList.append("b");
+
+		// Verify equals() matching with a distinct String instance
+		assertEquals(1, this.linkedList.indexOf(new String("b")));
+		assertEquals(-1, this.linkedList.indexOf("z"));
+	}
+
+	/** Tests that invalid indices throw IndexOutOfBoundsException. */
+	@Test
+	void testIndexOutOfBounds() {
+		this.linkedList.append("a");
+
+		assertThrows(IndexOutOfBoundsException.class, () -> this.linkedList.insert("x", -1));
+		assertThrows(IndexOutOfBoundsException.class, () -> this.linkedList.insert("x", 2));
+		assertThrows(IndexOutOfBoundsException.class, () -> this.linkedList.replace("x", 1));
+		assertThrows(IndexOutOfBoundsException.class, () -> this.linkedList.delete(1));
+		assertThrows(IndexOutOfBoundsException.class, () -> this.linkedList.retrieve(1));
 	}
 
 }

@@ -1,341 +1,177 @@
 package sait.sll.utility;
 
-import sait.sll.problemdomain.User;
+import java.io.Serializable;
 
-import java.io.*;
-
+/**
+ * Singly linked list implementation of {@link LinkedListADT}.
+ *
+ * @param <T> type of elements held in this list.
+ */
 public class SLL<T> implements LinkedListADT<T>, Serializable {
 
-    private int size;
     private Node<T> head;
+    private int size;
 
+    /** {@inheritDoc} */
     @Override
     public boolean isEmpty() {
-
         return head == null;
+    }
 
-    } //done
-
+    /** {@inheritDoc} */
     @Override
     public void clear() {
-        //clears all elements from the list
         head = null;
         size = 0;
-    } //done
+    }
 
+    /** {@inheritDoc} */
     @Override
     public void append(T data) {
-
-        Node<T> current = head;
-        Node<T> newNode = new Node<T>(data);
-
+        Node<T> newNode = new Node<>(data);
         if (head == null) {
             head = newNode;
-            size = 1;
-            return;
+        } else {
+            Node<T> current = head;
+            while (current.getNext() != null) {
+                current = current.getNext();
+            }
+            current.setNext(newNode);
         }
-        while (current.next != null) {
-            current = current.next;
-        }
-
-        current.next = newNode;
         size++;
+    }
 
-    } //done
-
+    /** {@inheritDoc} */
     @Override
     public void prepend(T data) {
-
-        SLL<T> list = new SLL<>();
-        Node<T> newItem = new Node<>(data);
-        newItem.next = head;
-        head = newItem;
+        Node<T> newNode = new Node<>(data);
+        newNode.setNext(head);
+        head = newNode;
         size++;
+    }
 
-    } //done
-
-    public Node<T> removeFirst() {
-
-        Node<T> current = head;
-
-        if (head == null) {
-            System.out.println("List is empty, nothing to remove.");
-            return null;
-        } else if (current.next == null) {
-            head = null;
-            size--;
-            return null;
-        } else {
-            head = current.next;
-            size--;
-        }
-
-        return current;
-
-    } //done
-
-    public Node<T> removeLast() {
-
-        Node<T> current = head;
-
-        //check if list is empty
-        if (head == null) {
-            System.out.println("List is empty, nothing to remove.");
-            return null;
-        }
-
-        //check if only one item exists
-        if (current.next == null) {
-            head = null;
-            size--;
-            return null;
-        }
-
-        //find penultimate node
-        Node<T> penultimateNode = head;
-        while (penultimateNode.next.next != null) {
-            penultimateNode = penultimateNode.next;
-        }
-
-        penultimateNode.next = null;
-        size--;
-        return current;
-
-    } //done
-
-    public Node<T> removeByIndex(int index) throws IndexOutOfBoundsException {
-
-        Node<T> current = head;
-        Node<T> previous = null;
-
-        if (index < 0 || index > size) {
-            throw new IndexOutOfBoundsException("Index " + index + "Size: " + size);
-        }
-
-        int idx = 0;
-
-        //check if list is empty
-        if (head == null) {
-            System.out.println("List is empty, nothing to remove.");
-            return null;
-        }
-
-        //check if only one item exists
-        if (current.next == null) {
-            head = null;
-            size--;
-            return current;
-        }
-
-        while (current != null) {
-
-            if (index == 0) {
-                //special case - removing first item
-                head = current.next;
-                size--;
-                return current;
-
-            } else if (index == idx) {
-
-                previous.next = current.next;
-                current = null;
-                size--;
-                return current;
-
-            }
-
-            previous = current;
-            current = current.next;
-            idx++;
-        }
-
-        return current;
-
-    } //done
-
+    /**
+     * Inserts an element at the specified index (0 to size inclusive).
+     *
+     * @param data  element to insert.
+     * @param index position to insert at.
+     * @throws IndexOutOfBoundsException if index is negative or greater than size.
+     */
     @Override
     public void insert(T data, int index) throws IndexOutOfBoundsException {
-
-        Node<T> insertedItem = new Node<T>(data);
-
         if (index < 0 || index > size) {
-            throw new IndexOutOfBoundsException("Index " + index + "Size: " + size);
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+        }
+        if (index == 0) {
+            prepend(data);
+            return;
         }
 
-        int idx = 0;
-        Node<T> previous = head;
-
-        while (idx < index - 1) {
-            idx++;
-            previous = previous.next;
+        // Traverse to the node immediately before the insertion point
+        Node<T> prev = head;
+        for (int i = 0; i < index - 1; i++) {
+            prev = prev.getNext();
         }
+        Node<T> newNode = new Node<>(data);
+        newNode.setNext(prev.getNext());
+        prev.setNext(newNode);
+        size++;
+    }
 
-        if (previous == null || index == 0) {
-            insertedItem.next = head;
-            head = insertedItem;
-            size++;
-        } else {
-            insertedItem.next = previous.next;
-            previous.next = insertedItem;
-            size++;
-        }
-    } //done
-
+    /**
+     * Replaces the element at the specified index.
+     *
+     * @param data  replacement element.
+     * @param index position to replace.
+     * @throws IndexOutOfBoundsException if index is negative or >= size.
+     */
     @Override
     public void replace(T data, int index) throws IndexOutOfBoundsException {
-
-        int idx = 0;
-        Node<T> current = head;
-        Node<T> previous = null;
-        Node<T> newItem = new Node<>(data);
-
         if (index < 0 || index >= size) {
-            throw new IndexOutOfBoundsException("Index " + index + "Size: " + size);
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
         }
 
-        if (head == null) {
-            System.out.println("List is empty, there is nothing to replace.");
-
+        Node<T> current = head;
+        for (int i = 0; i < index; i++) {
+            current = current.getNext();
         }
+        current.setData(data);
+    }
 
-        while (idx < index) {
-
-            previous = current;
-            current = current.next;
-            idx++;
-        }
-
-        newItem.next = current.next;
-        if (previous == null) {
-            head = newItem;
-        } else {
-            previous.next = newItem;
-        }
-
-    } //done
-
+    /** {@inheritDoc} */
     @Override
     public int size() {
         return size;
-    } //done
+    }
 
+    /**
+     * Deletes the element at the specified index.
+     *
+     * @param index position of the element to remove.
+     * @throws IndexOutOfBoundsException if index is negative or >= size.
+     */
     @Override
     public void delete(int index) throws IndexOutOfBoundsException {
-
-        if (index < 0 || index > size) {
-            throw new IndexOutOfBoundsException("Index: " + index + " Size: " + size);
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
         }
-
-        int idx = 0;
-        Node<T> current = head;
-        Node<T> previous = null;
-
-        while (idx < index) {
-            idx++;
-            previous = current;
-            current = current.next;
-        }
-
-        if (previous == null) {
-            head = current.next;
-            size--;
+        if (index == 0) {
+            head = head.getNext();
         } else {
-            previous.next = current.next;
-            size--;
+            // Link the previous node directly to the node after the deleted one
+            Node<T> prev = head;
+            for (int i = 0; i < index - 1; i++) {
+                prev = prev.getNext();
+            }
+            prev.setNext(prev.getNext().getNext());
         }
+        size--;
+    }
 
-    } //done
-
+    /**
+     * Retrieves the element at the specified index.
+     *
+     * @param index position of the element to retrieve.
+     * @return element at the given index.
+     * @throws IndexOutOfBoundsException if index is negative or >= size.
+     */
     @Override
     public T retrieve(int index) throws IndexOutOfBoundsException {
-
-        if (index < 0 || index > size) {
-            throw new IndexOutOfBoundsException("Index: " + index + " Size: " + size);
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
         }
 
         Node<T> current = head;
-
-        int idx = 0;
-        while (idx < index) {
-            idx++;
-            current = current.next;
+        for (int i = 0; i < index; i++) {
+            current = current.getNext();
         }
+        return current.getData();
+    }
 
-        return current.data;
-
-    } //done
-
+    /**
+     * Finds the first index of an element using value equality.
+     *
+     * @param data element to search for.
+     * @return index of the first match, or -1 if not found.
+     */
     @Override
     public int indexOf(T data) {
-
-        int index = 0;
         Node<T> current = head;
-
+        int index = 0;
         while (current != null) {
-            if (current.data == data) {
+            // Null-safe value equality instead of reference equality (==)
+            if (data == null ? current.getData() == null : data.equals(current.getData())) {
                 return index;
             }
+            current = current.getNext();
             index++;
-            current = current.next;
-
         }
         return -1;
-    } //done
+    }
 
+    /** {@inheritDoc} */
     @Override
     public boolean contains(T data) {
-
-        Node<T> current = head;
-
-        while (current != null) {
-            if (current.data == data) {
-                return true;
-            }
-
-            current = current.next;
-
-        }
-
-        return false;
-    } //done
-
-    public void serializeList(SLL<T> data, String fileName) throws IOException {
-
-        try {
-
-            FileOutputStream file = new FileOutputStream(fileName);
-            ObjectOutputStream output = new ObjectOutputStream(file);
-            output.writeObject(data);
-            output.close();
-
-        } catch (Exception e) {
-
-            System.out.println("System error, cannot write file");
-            e.printStackTrace();
-        }
-
-    } //done
-
-    public T deserializeList(String fileName) throws IOException, ClassNotFoundException {
-
-        try {
-
-            FileInputStream fileInput = new FileInputStream(fileName);
-            ObjectInputStream objectInput = new ObjectInputStream(fileInput);
-            T dsList =  (T)objectInput.readObject();
-            objectInput.close();
-            fileInput.close();
-
-            return dsList;
-
-        } catch (Exception e) {
-            System.out.println("File not found");
-            e.printStackTrace();
-        }
-           return null;
-            
-    } //done
-
+        return indexOf(data) != -1;
+    }
 }
-
-
