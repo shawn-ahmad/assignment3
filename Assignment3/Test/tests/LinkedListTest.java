@@ -246,6 +246,7 @@ class LinkedListTest {
 		assertEquals("b", value);
 	}
 
+	//Added tests
 	@Test
 	void testClearList(){
 
@@ -258,6 +259,21 @@ class LinkedListTest {
 
 		assert(this.linkedList.isEmpty());
 		assertEquals(0,this.linkedList.size());
+
+	}
+
+	@Test
+	void testsContainsInList() {
+
+		this.linkedList.append("a");
+		this.linkedList.append("b");
+		this.linkedList.append("c");
+		this.linkedList.append("d");
+
+		assertTrue(this.linkedList.contains("a"));
+		assertTrue(this.linkedList.contains("b"));
+		assertTrue(this.linkedList.contains("c"));
+		assertTrue(this.linkedList.contains("d"));
 
 	}
 }
