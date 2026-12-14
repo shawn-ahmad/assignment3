@@ -245,4 +245,19 @@ class LinkedListTest {
 		String value = (String) this.linkedList.retrieve(1);
 		assertEquals("b", value);
 	}
+
+	@Test
+	void testClearList(){
+
+		this.linkedList.append("a");
+		this.linkedList.append("b");
+		this.linkedList.append("c");
+		this.linkedList.append("d");
+
+		this.linkedList.clear();
+
+		assert(this.linkedList.isEmpty());
+		assertEquals(0,this.linkedList.size());
+
+	}
 }
