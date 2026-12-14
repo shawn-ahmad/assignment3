@@ -20,6 +20,7 @@ public class SLL<T> implements LinkedListADT<T>, Serializable {
     public void clear() {
         //clears all elements from the list
         head = null;
+        size = 0;
     } //done
 
     @Override
