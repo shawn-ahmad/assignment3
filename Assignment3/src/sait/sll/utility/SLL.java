@@ -315,13 +315,13 @@ public class SLL<T> implements LinkedListADT<T>, Serializable {
 
     } //done
 
-    public LinkedListADT deserializeList(String fileName) throws IOException, ClassNotFoundException {
+    public T deserializeList(String fileName) throws IOException, ClassNotFoundException {
 
         try {
 
             FileInputStream fileInput = new FileInputStream(fileName);
             ObjectInputStream objectInput = new ObjectInputStream(fileInput);
-            LinkedListADT dsList = (LinkedListADT) objectInput.readObject();
+            T dsList =  (T)objectInput.readObject();
             objectInput.close();
             fileInput.close();
 
@@ -331,8 +331,8 @@ public class SLL<T> implements LinkedListADT<T>, Serializable {
             System.out.println("File not found");
             e.printStackTrace();
         }
-
-        return null;
+           return null;
+            
     } //done
 
 }
