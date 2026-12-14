@@ -18,6 +18,7 @@ class LinkedListTest {
 
 		// Create your concrete linked list class and assign to linkedList.
 //		this.linkedList = new SLL<>();
+		linkedList = new SLL<>();
 
 	}
 
